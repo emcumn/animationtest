@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRUTE — Змея-лиана</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #201a19;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+svg {
+  display: block;
+  width: min(100%, 72svh);
+  height: auto;
+  background: #bb3029;
+}
+/* Открываем рисунок вдоль пути от хвоста до головы. */
+.reveal { stroke-dasharray: 1 1; animation: grow 9s linear infinite; }
+@keyframes grow {
+  0% { stroke-dashoffset: 1; }
+  76%, 100% { stroke-dashoffset: 0; }
+}
+.snake { animation: loop 9s linear infinite; }
+@keyframes loop { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+/* Язык показывается коротко, как у живой змеи. */
+.tongue {
+  transform-origin: 16px 1px;
+  animation: flick 2s ease-in-out infinite;
+}
+@keyframes flick {
+  0%, 70%, 100% { transform: scaleX(0); }
+  82%, 90% { transform: scaleX(1); }
+}
+
+/* Голова доходит до центра на 76% цикла. За следующие 7% она поворачивается. */
+.profile { animation: turn-away 9s ease-in-out infinite; }
+.face { animation: look-forward 9s ease-in-out infinite; }
+
+@keyframes turn-away {
+  0%, 76% { opacity: 1; transform: scaleX(1); }
+  83%, 100% { opacity: 0; transform: scaleX(.45); }
+}
+
+@keyframes look-forward {
+  0%, 76% { opacity: 0; transform: scaleX(.35); }
+  83%, 92% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving { display: none; }
+  .snake, .reveal, .face { animation: none; }
+  .leaves use { transform: scale(1); }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 660" role="img" aria-labelledby="title desc">
+  <title id="title">BRUTE — Змея-лиана</title>
+  <desc id="desc">На красной афише жёлтая змея с листьями обвивает римскую колонну снизу вверх.</desc>
+  <defs>
+    <path id="trail" pathLength="1" d="M 151 524 C 151 507 329 489 329 472 C 329 455 151 437 151 420 C 151 403 329 385 329 368 C 329 351 151 333 151 316 C 151 299 329 281 329 264 C 329 247 151 229 151 212 C 151 195 328 182 325 165 C 320 141 240 128 240 149"/>
+    <clipPath id="front">
+      <rect x="95" y="471" width="285" height="70"/>
+      <rect x="100" y="367" width="280" height="55"/>
+      <rect x="100" y="263" width="280" height="55"/>
+      <rect x="100" y="120" width="280" height="93"/>
+    </clipPath>
+    <mask id="ink" maskUnits="userSpaceOnUse" x="85" y="95" width="305" height="466">
+      <use class="reveal" href="#trail" fill="none" stroke="white" stroke-width="18"/>
+    </mask>
+    <!-- Голова смотрит вправо. Браузер сам поворачивает её на изгибах. -->
+    <g id="head" stroke="#282513" stroke-linejoin="round">
+      <path class="tongue" d="M16 1 L28 1 L34 -3 M28 1 L33 5" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-14 -4 Q-9 -6 -7 -10 Q1 -14 10 -8 L20 -3 Q24 0 19 4              L9 8 Q0 13 -9 7 L-14 4Z" fill="#eaff49" stroke-width="1.7"/>
+      <path d="M-9 -6 L-2 -8 L3 -5 L-2 -3Z" fill="#688034" stroke="none"/>
+      <ellipse cx="7" cy="-3" rx="4" ry="3.4" fill="#fff1ba"/>
+      <path d="M7 -5.5 L8 -3 L7 -.5 L6 -3Z" fill="#282513"/>
+      <path d="M5 5 Q12 6 20 2" fill="none"/>
+      <circle cx="17" cy="-2" r="1" fill="#282513"/>
+    </g>
+    <!-- Лист с прожилкой рисуем один раз и ставим на нескольких витках. -->
+    <g id="leaf">
+      <path d="M0 0 Q-6 -14 -25 -17 Q-20 -1 0 0Z" fill="#d9e941" stroke="#303119"/>
+      <path d="M-2 -1 L-18 -12" fill="none" stroke="#627433"/>
+    </g>
+    <g id="vine">
+      <path d="M153 520 Q145 529 125 524 Q111 520 105 524                Q113 516 128 520 Q143 523 152 515Z" fill="#eaff49" stroke="#292c18"/>
+      <g mask="url(#ink)">
+        <!-- Одна линия задаёт контур, цвет тела и штрихи на спине. -->
+        <g fill="none">
+          <use href="#trail" stroke="#292c18" stroke-width="15"/>
+          <use href="#trail" stroke="#eaff49" stroke-width="12"/>
+          <use href="#trail" stroke="#52672b" stroke-width="6" stroke-dasharray=".005 .010"/>
+        </g>
+      </g>
+      <g class="moving">
+        <g>
+          <use class="profile" href="#head"/>
+          <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.76;1">
+            <mpath href="#trail"/>
+          </animateMotion>
+        </g>
+      </g>
+    </g>
+  </defs>
+  <g fill="#251c1a" text-anchor="middle">
+    <text x="240" y="99" font-family="Georgia, serif" font-weight="bold" font-size="92" letter-spacing="-5">BRUTE</text>
+    <text x="240" y="123" font-family="Arial, sans-serif" font-size="11" letter-spacing="4">ФЕСТИВАЛЬ ЗВЕРЕЙ</text>
+  </g>
+  <!-- Дальний план: всю змею рисуем за колонной. -->
+  <use class="snake" href="#vine"/>
+  <!-- Средний план: камень перекрывает дальние витки. -->
+  <g fill="#ecdbac" stroke="#32271f" stroke-width="3" stroke-linejoin="round">
+    <path d="M182 200 H298 L310 520 H170Z"/>
+    <path d="M190 211 l-6.0 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M207 211 l-4.0 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M224 211 l-1.9 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M241 211 l0.1 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M258 211 l2.2 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M275 211 l4.2 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M292 211 l6.2 303" stroke="#75644b" stroke-width="5"/>
+    <path d="M162 188 H318 L304 203 H176Z"/>
+    <path d="M151 164 H329 V176 H151Z"/>
+    <path d="M160 177 H320 V187 H160Z"/>
+    <g fill="#dfc899">
+      <circle cx="168" cy="186" r="15"/>
+      <circle cx="312" cy="186" r="15"/>
+    </g>
+    <path d="M175 181 q-11 -8 -14 3 q-2 11 8 9 q6 -2 3 -7 M305 181 q11 -8 14 3 q2 11 -8 9 q-6 -2 -3 -7" fill="none"/>
+    <path d="M165 516 H315 L322 530 H158Z M152 530 H328 V540 H152Z M143 540 H337 V552 H143Z"/>
+  </g>
+  <!-- Ближний план: поверх камня видны только передние полувитки. -->
+  <g clip-path="url(#front)">
+    <use class="snake" href="#vine"/>
+  </g>
+  <!-- Листья растут отдельно: узкая маска тела их не обрезает. -->
+  <g class="snake leaves">
+    <g transform="translate(214 504) rotate(0)">
+      <use href="#leaf">
+        <animateTransform attributeName="transform" type="scale" dur="9s" repeatCount="indefinite"
+          values="0; 0; 1; 1" keyTimes="0; 0.055; 0.100; 1"/>
+      </use>
+    </g>
+    <g transform="translate(247 393) rotate(106)">
+      <use href="#leaf">
+        <animateTransform attributeName="transform" type="scale" dur="9s" repeatCount="indefinite"
+          values="0; 0; 1; 1" keyTimes="0; 0.28; 0.325; 1"/>
+      </use>
+    </g>
+    <g transform="translate(215 296) rotate(-8)">
+      <use href="#leaf">
+        <animateTransform attributeName="transform" type="scale" dur="9s" repeatCount="indefinite"
+          values="0; 0; 1; 1" keyTimes="0; 0.46; 0.505; 1"/>
+      </use>
+    </g>
+    <g transform="translate(252 185) rotate(102)">
+      <use href="#leaf">
+        <animateTransform attributeName="transform" type="scale" dur="9s" repeatCount="indefinite"
+          values="0; 0; 1; 1" keyTimes="0; 0.67; 0.715; 1"/>
+      </use>
+    </g>
+  </g>
+
+  <!-- На вершине появляется второй рисунок головы, уже с двумя глазами. -->
+  <g transform="translate(240 149)">
+    <g class="face" stroke="#282513" stroke-linejoin="round">
+      <path d="M0 10 v10 m0 0 -4 4 m4 -4 4 4" fill="none" stroke-width="1.7"/>
+      <path d="M0 -9 Q9 -12 15 -6 Q19 0 12 8 Q6 16 0 16
+               Q-6 16 -12 8 Q-19 0 -15 -6 Q-9 -12 0 -9Z"
+            fill="#eaff49" stroke-width="1.8"/>
+      <g fill="#fff1ba">
+        <ellipse cx="-9" cy="0" rx="4" ry="3"/>
+        <ellipse cx="9" cy="0" rx="4" ry="3"/>
+      </g>
+      <path d="M-9 -2 v4 M9 -2 v4 M-3 10 v1 M3 10 v1" stroke-width="1.6"/>
+    </g>
+  </g>
+  <path d="M36 586 H444" stroke="#251c1a"/>
+  <g fill="#251c1a" font-family="Georgia, serif" font-weight="bold" font-size="26">
+    <text x="36" y="622">27.03.27</text>
+    <text x="444" y="622" text-anchor="end">18+</text>
+  </g>
+</svg>
+</body>
+</html>
